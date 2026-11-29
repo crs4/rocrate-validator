@@ -229,18 +229,16 @@ class ROCrateEntity:
             if isinstance(self.ro_crate, ROCrateLocalZip):
                 if self.id == "./":
                     return AvailabilityStatus.AVAILABLE
-                found = self.ro_crate.has_directory(Path(unquote(str(self.id)))) or self.ro_crate.has_file(
-                    Path(unquote(str(self.id)))
-                )
+                path = self.ro_crate.resolve_payload_path(Path(unquote(str(self.id))))
+                found = self.ro_crate.has_directory(path) or self.ro_crate.has_file(path)
                 return AvailabilityStatus.AVAILABLE if found else AvailabilityStatus.UNAVAILABLE
 
         if self.ro_crate.uri.is_remote_resource():
             if self.id == "./":
                 found = self.ro_crate.get_file_size(self.id_as_path) > 0
             else:
-                found = self.ro_crate.has_directory(Path(unquote(str(self.id)))) or self.ro_crate.has_file(
-                    Path(unquote(str(self.id)))
-                )
+                path = self.ro_crate.resolve_payload_path(Path(unquote(str(self.id))))
+                found = self.ro_crate.has_directory(path) or self.ro_crate.has_file(path)
             return AvailabilityStatus.AVAILABLE if found else AvailabilityStatus.UNAVAILABLE
 
         raise ROCrateInvalidURIError(uri=self.id, message="Could not determine the availability of the entity")
@@ -279,7 +277,8 @@ class ROCrateEntity:
 
     def get_size(self) -> int:
         try:
-            return self.metadata.ro_crate.get_file_size(Path(self.id))
+            path = self.ro_crate.resolve_payload_path(Path(self.id))
+            return self.ro_crate.get_file_size(path)
         except Exception:
             if logger.isEnabledFor(logging.DEBUG):
                 logger.exception("Error getting entity file size")

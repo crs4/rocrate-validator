@@ -62,6 +62,31 @@ def test_zip_and_explicit_mode_constraints(tmp_path: Path):
     )
 
 
+@pytest.mark.parametrize("relative_root", ["wrapper/nested", Path("wrapper/nested")])
+def test_zip_payload_uses_selected_root(tmp_path: Path, relative_root: str | Path):
+    archive = tmp_path / "crate.zip"
+    metadata = _minimal_metadata()
+    for entity_id in ("wrapper/nested/payload.txt", "wrapper/nested/missing.txt"):
+        metadata["@graph"].append({"@id": entity_id, "@type": "File"})
+    with zipfile.ZipFile(archive, "w") as output:
+        output.writestr("ro-crate-metadata.json", '{"@graph": []}')
+        output.writestr("wrapper/nested/ro-crate-metadata.json", json.dumps(metadata))
+        output.writestr("wrapper/nested/payload.txt", "a different member")
+        output.writestr("wrapper/nested/missing.txt", "an unrelated member")
+        output.writestr("wrapper/nested/wrapper/nested/payload.txt", "inside")
+
+    crate = ROCrate.new_instance(archive, relative_root_path=relative_root)
+    assert crate.metadata.as_dict() == metadata
+    entity = crate.metadata.get_entity("wrapper/nested/payload.txt")
+    assert entity is not None
+    assert entity.is_available()
+    assert entity.get_size() == len(b"inside")
+    missing = crate.metadata.get_entity("wrapper/nested/missing.txt")
+    assert missing is not None
+    assert not missing.is_available()
+    assert crate.get_file_content(Path("wrapper/nested/payload.txt")) == b"a different member"
+
+
 def test_bagit_package_type_and_effective_descriptor(tmp_path: Path):
     (tmp_path / "bagit.txt").write_text("BagIt-Version: 1.0\nTag-File-Character-Encoding: UTF-8\n")
     (tmp_path / "data").mkdir()

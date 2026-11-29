@@ -48,7 +48,7 @@ class ROCrate(ABC):
     _package_type: PackageType
     _packaging_mode_explicit: bool
 
-    def __new__(cls, uri: str | Path | URI, relative_root_path: Path | None = None):
+    def __new__(cls, uri: str | Path | URI, relative_root_path: str | Path | None = None):
         """
         Factory method to create the appropriate ROCrate subclass instance.
 
@@ -56,7 +56,7 @@ class ROCrate(ABC):
         :type uri: Union[str, Path, URI]
 
         :param relative_root_path: the relative root path inside the RO-Crate
-        :type relative_root_path: Path
+        :type relative_root_path: str or Path
 
         :return: an instance of the appropriate ROCrate subclass
         :rtype: ROCrate
@@ -68,12 +68,9 @@ class ROCrate(ABC):
             return super().__new__(cls)
 
         # If called on ROCrate directly, use factory logic
-        instance = cls.new_instance(uri)
-        if relative_root_path:
-            instance.relative_root_path = relative_root_path
-        return instance
+        return cls.new_instance(uri, relative_root_path=relative_root_path)
 
-    def __init__(self, uri: str | Path | URI, relative_root_path: Path | None = None) -> None:
+    def __init__(self, uri: str | Path | URI, relative_root_path: str | Path | None = None) -> None:
         """
         Initialize the RO-Crate.
 
@@ -87,7 +84,7 @@ class ROCrate(ABC):
         self._uri = uri if isinstance(uri, URI) else URI(uri)
 
         # the relative root path inside the RO-Crate
-        self.relative_root_path = relative_root_path
+        self.relative_root_path = Path(relative_root_path) if relative_root_path else None
 
         # cache the list of files
         self._files: list[Path] | None = None
@@ -140,7 +137,11 @@ class ROCrate(ABC):
     def attached_descriptor_id(self) -> str:
         """Canonical descriptor at the selected Attached package root."""
         root = self.relative_root_path or Path()
-        return str(root / ROCrateMetadata.METADATA_FILE_DESCRIPTOR)
+        return (root / ROCrateMetadata.METADATA_FILE_DESCRIPTOR).as_posix()
+
+    def resolve_payload_path(self, path: Path) -> Path:
+        """Map a metadata-relative payload path to the package's lookup path."""
+        return path
 
     @property
     @abstractmethod
@@ -397,7 +398,7 @@ class ROCrate(ABC):
     @staticmethod
     def new_instance(  # noqa: C901  # pylint: disable=too-many-locals
         uri: str | Path | URI,
-        relative_root_path: Path | None = None,
+        relative_root_path: str | Path | None = None,
         packaging_mode: str = "auto",
         metadata_only: bool = False,
     ) -> ROCrate:

@@ -71,7 +71,7 @@ class ROCrateLocalFolder(ROCrate):
     Class representing an RO-Crate stored in a local folder.
     """
 
-    def __init__(self, path: str | Path | URI, relative_root_path: Path | None = None):
+    def __init__(self, path: str | Path | URI, relative_root_path: str | Path | None = None):
         super().__init__(path, relative_root_path=relative_root_path)
 
         # cache the list of files
@@ -131,7 +131,7 @@ class ROCrateLocalZip(ROCrate):
     def __init__(
         self,
         path: str | Path | URI,
-        relative_root_path: Path | None = None,
+        relative_root_path: str | Path | None = None,
         init_zip: bool = True,
     ):
         super().__init__(path, relative_root_path=relative_root_path)
@@ -156,8 +156,11 @@ class ROCrateLocalZip(ROCrate):
 
     def __parse_path__(self, path):
         assert path, "Path cannot be None"
-        # If the RO-Crate is a zip file, the path should be changed
         return path
+
+    def resolve_payload_path(self, path: Path) -> Path:
+        # A metadata-relative path can begin with the same segments as its enclosing ZIP root.
+        return (self.relative_root_path or Path()) / path
 
     @property
     def size(self) -> int:
@@ -174,10 +177,15 @@ class ROCrateLocalZip(ROCrate):
         self._zipref = zipfile.ZipFile(path)  # pylint: disable=consider-using-with
         logger.debug("Initialized zip reference: %s", self._zipref)
 
+    @staticmethod
+    def _zip_member_name(path: str | Path) -> str:
+        # ZIP member names are slash-delimited on all host platforms.
+        return path.as_posix() if isinstance(path, Path) else path
+
     def __get_file_info__(self, path: str | Path) -> zipfile.ZipInfo:
         assert self._zipref is not None, "Zip reference not initialized"
         try:
-            return self._zipref.getinfo(str(path))
+            return self._zipref.getinfo(self._zip_member_name(path))
         except KeyError:
             logger.error("File not found in zip: %s", path)
             raise FileNotFoundError(f"File not found in zip: {path}") from None
@@ -205,13 +213,14 @@ class ROCrateLocalZip(ROCrate):
         if len(candidates) != 1:
             self._metadata_descriptor_id = canonical
             return self._metadata_descriptor_id
-        self._metadata_descriptor_id = str(candidates[0])
+        self._metadata_descriptor_id = candidates[0].as_posix()
         return self._metadata_descriptor_id
 
     def has_file(self, path: Path) -> bool:
         path = self.__parse_path__(path)
+        name = self._zip_member_name(path)
         for p in self.list_files():
-            if str(path) == str(p):
+            if name == p.as_posix():
                 info = self.__get_file_info__(path)
                 return not info.is_dir()
         return False
@@ -219,9 +228,10 @@ class ROCrateLocalZip(ROCrate):
     def has_directory(self, path: Path) -> bool:
         assert path, "Path cannot be None"
         assert self._zipref is not None, "Zip reference not initialized"
-        for px in (path, self.__parse_path__(path)):
+        for candidate in (path, self.__parse_path__(path)):
+            name = self._zip_member_name(candidate)
             for p in self._zipref.namelist():
-                if f"{px!s}/" == str(p) or str(px) == str(p):
+                if p in (name, f"{name}/"):
                     info = self.__get_file_info__(p)
                     return info.is_dir()
         return False
@@ -246,19 +256,19 @@ class ROCrateLocalZip(ROCrate):
 
     def get_file_size(self, path: Path) -> int:
         assert self._zipref is not None, "Zip reference not initialized"
-        return self._zipref.getinfo(str(self.__parse_path__(path))).file_size
+        return self._zipref.getinfo(self._zip_member_name(self.__parse_path__(path))).file_size
 
     def get_file_content(self, path: Path, binary_mode: bool = True) -> str | bytes:
         path = self.__parse_path__(path)
         if not self.has_file(path):
             raise FileNotFoundError(f"File not found: {path}")
         assert self._zipref is not None, "Zip reference not initialized"
-        data = self._zipref.read(str(path))
+        data = self._zipref.read(self._zip_member_name(path))
         return data if binary_mode else data.decode("utf-8")
 
 
 class ROCrateLocalMetadataFile(ROCrate):
-    def __init__(self, path: str | Path | URI, relative_root_path: Path | None = None):
+    def __init__(self, path: str | Path | URI, relative_root_path: str | Path | None = None):
         super().__init__(path, relative_root_path=relative_root_path)
 
         if not self.uri.is_local_file():
@@ -301,7 +311,7 @@ class ROCrateLocalMetadataFile(ROCrate):
 
 
 class ROCrateRemoteMetadataFile(ROCrate):
-    def __init__(self, uri: str | Path | URI, relative_root_path: Path | None = None):
+    def __init__(self, uri: str | Path | URI, relative_root_path: str | Path | None = None):
         super().__init__(uri, relative_root_path=relative_root_path)
 
         if not self.uri.is_remote_resource():
@@ -347,7 +357,7 @@ class ROCrateRemoteMetadataFile(ROCrate):
 
 
 class ROCrateRemoteZip(ROCrateLocalZip):
-    def __init__(self, path: str | Path | URI, relative_root_path: Path | None = None):
+    def __init__(self, path: str | Path | URI, relative_root_path: str | Path | None = None):
         super().__init__(path, relative_root_path=relative_root_path, init_zip=False)
 
         # # initialize the zip reference
