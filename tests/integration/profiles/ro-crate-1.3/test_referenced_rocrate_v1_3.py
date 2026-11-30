@@ -34,7 +34,7 @@ def test_valid_referenced_rocrate():
         models.Severity.RECOMMENDED,
         True,
         profile_identifier="ro-crate-1.3",
-        skip_checks=["ro-crate-1.3_40.0", "ro-crate-1.3_46.1", "ro-crate-1.3_72.1", "ro-crate-1.3_75.1"],
+        skip_checks=["ro-crate-1.3_41.0", "ro-crate-1.3_47.1", "ro-crate-1.3_73.1", "ro-crate-1.3_76.1"],
     )
 
 
@@ -155,7 +155,7 @@ def test_valid_referenced_rocrate_with_identifier():
         models.Severity.RECOMMENDED,
         True,
         profile_identifier="ro-crate-1.3",
-        skip_checks=["ro-crate-1.3_40.0", "ro-crate-1.3_46.1", "ro-crate-1.3_72.1", "ro-crate-1.3_75.1"],
+        skip_checks=["ro-crate-1.3_41.0", "ro-crate-1.3_47.1", "ro-crate-1.3_73.1", "ro-crate-1.3_76.1"],
     )
 
 
@@ -170,7 +170,7 @@ def test_valid_referenced_rocrate_with_relative_path():
         models.Severity.RECOMMENDED,
         True,
         profile_identifier="ro-crate-1.3",
-        skip_checks=["ro-crate-1.3_40.0", "ro-crate-1.3_46.1", "ro-crate-1.3_72.1", "ro-crate-1.3_75.1"],
+        skip_checks=["ro-crate-1.3_41.0", "ro-crate-1.3_47.1", "ro-crate-1.3_73.1", "ro-crate-1.3_76.1"],
     )
 
 
