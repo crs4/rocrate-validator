@@ -113,47 +113,53 @@ class SHACLCheck(RequirementCheck):
     def deactivated(self) -> bool:
         return self.is_deactivated()
 
+    @staticmethod
+    def _shape_chain(shape: SHACLNode) -> list[SHACLNode]:
+        """Return ``shape`` followed by its enclosing parent shapes."""
+        chain: list[SHACLNode] = []
+        current: SHACLNode | None = shape
+        while current is not None:
+            chain.append(current)
+            current = getattr(current, "parent", None)
+        return chain
+
+    @staticmethod
+    def _is_deactivated_in_own_graph(shape_chain: list[SHACLNode]) -> bool:
+        """Check same-profile ``sh:deactivated true`` on the shape or its parents."""
+        return any(
+            isinstance(value, Literal) and bool(value.toPython())
+            for node_shape in shape_chain
+            for value in node_shape.graph.objects(subject=node_shape.node, predicate=_SH.deactivated)
+        )
+
+    def _is_deactivated_in_descendants(
+        self,
+        shape_chain: list[SHACLNode],
+        active_profiles: Collection["Profile"] | None,
+    ) -> bool:
+        """Check cross-profile ``sh:deactivated true`` in active descendant profiles."""
+        from rocrate_validator.models import Profile  # noqa: PLC0415
+
+        descendants = Profile.get_descendants(self.requirement.profile)
+        if active_profiles is not None:
+            active_set = set(active_profiles)
+            descendants = [profile for profile in descendants if profile in active_set]
+        return any(
+            ShapesRegistry.get_instance(profile).is_node_deactivated(node_shape.node)
+            for profile in descendants
+            for node_shape in shape_chain
+        )
+
     def is_deactivated(self, active_profiles: Collection["Profile"] | None = None) -> bool:
         if self._deactivated:
             return True
         shape = self._shape
         if shape is None:
             return False
-        # Walk the shape and its enclosing parent shapes so deactivating a
-        # NodeShape also deactivates its nested PropertyShape checks.
-        shape_chain: list[SHACLNode] = []
-        current: SHACLNode | None = shape
-        while current is not None:
-            shape_chain.append(current)
-            current = getattr(current, "parent", None)
-
-        # Same-profile deactivation (cases B & C): the shape itself carries
-        # `sh:deactivated true`, possibly because it was redeclared in an
-        # extension profile via override-by-name.
-        for node_shape in shape_chain:
-            for value in node_shape.graph.objects(subject=node_shape.node, predicate=_SH.deactivated):
-                if isinstance(value, Literal) and bool(value.toPython()):
-                    return True
-        # Cross-profile deactivation (case A): a descendant profile may add
-        # `<parentShapeIRI> sh:deactivated true` to its own shapes graph,
-        # without redeclaring the shape. Scan only profiles that inherit
-        # (transitively) from the shape's owning profile, and when
-        # `active_profiles` is given, restrict to the profiles active in the
-        # current validation so unloaded/unselected descendants cannot interfere.
-        # Validator.__do_validate__ pre-loads the shape graphs.
-        from rocrate_validator.models import Profile  # noqa: PLC0415
-
-        owning_profile = self.requirement.profile
-        descendants = Profile.get_descendants(owning_profile)
-        if active_profiles is not None:
-            active_set = set(active_profiles)
-            descendants = [profile for profile in descendants if profile in active_set]
-        for profile in descendants:
-            registry = ShapesRegistry.get_instance(profile)
-            for node_shape in shape_chain:
-                if registry.is_node_deactivated(node_shape.node):
-                    return True
-        return False
+        shape_chain = self._shape_chain(shape)
+        return self._is_deactivated_in_own_graph(shape_chain) or self._is_deactivated_in_descendants(
+            shape_chain, active_profiles
+        )
 
     @property
     def description(self) -> str:
