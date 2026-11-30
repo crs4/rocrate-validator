@@ -13,8 +13,9 @@
 # limitations under the License.
 
 import json
+from collections.abc import Collection
 from timeit import default_timer as timer
-from typing import Any, ClassVar, Optional, cast  # pylint: disable=unused-import
+from typing import TYPE_CHECKING, Any, ClassVar, Optional, cast  # pylint: disable=unused-import
 
 from rdflib import RDF, BNode, Literal, Namespace
 
@@ -42,6 +43,9 @@ from rocrate_validator.requirements.shacl.validator import (
     SHACLViolation,
 )
 from rocrate_validator.utils import log as logging
+
+if TYPE_CHECKING:
+    from rocrate_validator.models.profile import Profile
 
 logger = logging.getLogger(__name__)
 
@@ -107,30 +111,48 @@ class SHACLCheck(RequirementCheck):
 
     @property
     def deactivated(self) -> bool:
+        return self.is_deactivated()
+
+    def is_deactivated(self, active_profiles: Collection["Profile"] | None = None) -> bool:
         if self._deactivated:
             return True
         shape = self._shape
         if shape is None:
             return False
+        # Walk the shape and its enclosing parent shapes so deactivating a
+        # NodeShape also deactivates its nested PropertyShape checks.
+        shape_chain: list[SHACLNode] = []
+        current: SHACLNode | None = shape
+        while current is not None:
+            shape_chain.append(current)
+            current = getattr(current, "parent", None)
+
         # Same-profile deactivation (cases B & C): the shape itself carries
         # `sh:deactivated true`, possibly because it was redeclared in an
         # extension profile via override-by-name.
-        for value in shape.graph.objects(subject=shape.node, predicate=_SH.deactivated):
-            if isinstance(value, Literal) and bool(value.toPython()):
-                return True
+        for node_shape in shape_chain:
+            for value in node_shape.graph.objects(subject=node_shape.node, predicate=_SH.deactivated):
+                if isinstance(value, Literal) and bool(value.toPython()):
+                    return True
         # Cross-profile deactivation (case A): a descendant profile may add
         # `<parentShapeIRI> sh:deactivated true` to its own shapes graph,
         # without redeclaring the shape. Scan only profiles that inherit
-        # (transitively) from the shape's owning profile, so unrelated
-        # profiles loaded in the same process can't influence the result.
+        # (transitively) from the shape's owning profile, and when
+        # `active_profiles` is given, restrict to the profiles active in the
+        # current validation so unloaded/unselected descendants cannot interfere.
         # Validator.__do_validate__ pre-loads the shape graphs.
         from rocrate_validator.models import Profile  # noqa: PLC0415
 
         owning_profile = self.requirement.profile
-        for profile in Profile.get_descendants(owning_profile):
+        descendants = Profile.get_descendants(owning_profile)
+        if active_profiles is not None:
+            active_set = set(active_profiles)
+            descendants = [profile for profile in descendants if profile in active_set]
+        for profile in descendants:
             registry = ShapesRegistry.get_instance(profile)
-            if registry.is_node_deactivated(shape.node):
-                return True
+            for node_shape in shape_chain:
+                if registry.is_node_deactivated(node_shape.node):
+                    return True
         return False
 
     @property
