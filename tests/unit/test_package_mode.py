@@ -9,7 +9,7 @@ import pytest
 
 from rocrate_validator.events import Event, EventType
 from rocrate_validator.models import ValidationSettings
-from rocrate_validator.rocrate import ROCrate
+from rocrate_validator.rocrate import ROCrate, ROCrateLocalZip
 from rocrate_validator.rocrate.package_type import PackageType
 from rocrate_validator.services import __initialise_validator__, validate
 from rocrate_validator.utils.http import HttpRequester
@@ -85,6 +85,47 @@ def test_zip_payload_uses_selected_root(tmp_path: Path, relative_root: str | Pat
     assert missing is not None
     assert not missing.is_available()
     assert crate.get_file_content(Path("wrapper/nested/payload.txt")) == b"a different member"
+
+
+def test_folder_payload_uses_selected_root(tmp_path: Path):
+    metadata = _minimal_metadata()
+    for entity_id in ("wrapper/nested/payload.txt", "wrapper/nested/missing.txt", "my%20file.txt"):
+        metadata["@graph"].append({"@id": entity_id, "@type": "File"})
+    (tmp_path / "ro-crate-metadata.json").write_text('{"@graph": []}')
+    root_dir = tmp_path / "wrapper" / "nested"
+    root_dir.mkdir(parents=True)
+    (root_dir / "ro-crate-metadata.json").write_text(json.dumps(metadata))
+    (root_dir / "payload.txt").write_text("a different member")
+    (root_dir / "missing.txt").write_text("an unrelated member")
+    (root_dir / "my file.txt").write_text("spaced")
+    shadow_dir = root_dir / "wrapper" / "nested"
+    shadow_dir.mkdir(parents=True)
+    (shadow_dir / "payload.txt").write_text("inside")
+
+    crate = ROCrate.new_instance(tmp_path, relative_root_path="wrapper/nested")
+    assert crate.metadata.as_dict() == metadata
+    entity = crate.metadata.get_entity("wrapper/nested/payload.txt")
+    assert entity is not None
+    assert entity.is_available()
+    assert entity.get_size() == len(b"inside")
+    spaced = crate.metadata.get_entity("my%20file.txt")
+    assert spaced is not None
+    assert spaced.is_available()
+    assert spaced.get_size() == len(b"spaced")
+    missing = crate.metadata.get_entity("wrapper/nested/missing.txt")
+    assert missing is not None
+    assert not missing.is_available()
+
+
+def test_validation_settings_normalizes_relative_root_path():
+    settings = ValidationSettings(rocrate_uri=None, rocrate_relative_root_path="wrapper/nested")  # type: ignore[arg-type]
+    assert settings.rocrate_relative_root_path == Path("wrapper/nested")
+    empty_settings = ValidationSettings(rocrate_uri=None, rocrate_relative_root_path="")  # type: ignore[arg-type]
+    assert empty_settings.rocrate_relative_root_path is None
+
+
+def test_zip_member_name_normalizes_windows_separators():
+    assert ROCrateLocalZip._zip_member_name("wrapper\\nested\\file.txt") == "wrapper/nested/file.txt"
 
 
 def test_bagit_package_type_and_effective_descriptor(tmp_path: Path):
