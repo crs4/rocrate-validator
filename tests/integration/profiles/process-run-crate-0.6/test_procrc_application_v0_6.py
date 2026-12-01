@@ -15,8 +15,9 @@
 import logging
 
 from rocrate_validator.models import Severity
-from tests.ro_crates import InvalidProcRC_v0_6
-from tests.shared import do_entity_test
+from tests.ro_crates import InvalidProcRC_v0_6, ValidProcRC_v0_6
+from tests.ro_crates_v1_3 import ContextualEntities
+from tests.shared import SPARQL_PREFIXES, do_entity_test
 
 # set up logging
 logger = logging.getLogger(__name__)
@@ -137,4 +138,85 @@ def test_procrc_softwareapplication_bad_softwarerequirements():
         ["ProcRC SoftwareApplication MAY"],
         ["The SoftwareApplication MAY have a softwareRequirements that points to a SoftwareApplication"],
         profile_identifier="process-run-crate-0.6",
+    )
+
+
+def test_procrc_application_no_name_required_passes():
+    """
+    In Process Run Crate 0.6, SoftwareApplication name is only SHOULD, not MUST.
+    """
+    do_entity_test(
+        ValidProcRC_v0_6().process_run_crate_v0_6,
+        Severity.REQUIRED,
+        True,
+        profile_identifier="process-run-crate-0.6",
+        rocrate_entity_mod_sparql=f"""
+            {SPARQL_PREFIXES}
+            DELETE {{ <https://www.imagemagick.org/> schema:name ?o }}
+            WHERE {{ <https://www.imagemagick.org/> schema:name ?o }}
+        """,
+        metadata_only=True,
+    )
+
+
+def test_procrc_application_no_url_required_passes():
+    """
+    In Process Run Crate 0.6, SoftwareApplication url is only SHOULD, not MUST.
+    """
+    do_entity_test(
+        ValidProcRC_v0_6().process_run_crate_v0_6,
+        Severity.REQUIRED,
+        True,
+        profile_identifier="process-run-crate-0.6",
+        rocrate_entity_mod_sparql=f"""
+            {SPARQL_PREFIXES}
+            DELETE {{ <https://www.imagemagick.org/> schema:url ?o }}
+            WHERE {{ <https://www.imagemagick.org/> schema:url ?o }}
+        """,
+        metadata_only=True,
+    )
+
+
+def test_procrc_application_no_version_required_passes():
+    """
+    In Process Run Crate 0.6, SoftwareApplication version is only SHOULD, not MUST.
+    """
+    do_entity_test(
+        ValidProcRC_v0_6().process_run_crate_v0_6,
+        Severity.REQUIRED,
+        True,
+        profile_identifier="process-run-crate-0.6",
+        rocrate_entity_mod_sparql=f"""
+            {SPARQL_PREFIXES}
+            DELETE {{ <https://www.imagemagick.org/> schema:version ?o }}
+            WHERE {{ <https://www.imagemagick.org/> schema:version ?o }}
+        """,
+        metadata_only=True,
+    )
+
+
+def test_rocrate_1_3_software_application_still_required_after_procrc_load():
+    """
+    Deactivating SoftwareApplicationRequiredProperties in process-run-crate-0.6
+    must not deactivate it when validating ro-crate-1.3 directly.
+    """
+    do_entity_test(
+        ValidProcRC_v0_6().process_run_crate_v0_6,
+        Severity.REQUIRED,
+        True,
+        profile_identifier="process-run-crate-0.6",
+        rocrate_entity_mod_sparql=f"""
+            {SPARQL_PREFIXES}
+            DELETE {{ <https://www.imagemagick.org/> schema:name ?o }}
+            WHERE {{ <https://www.imagemagick.org/> schema:name ?o }}
+        """,
+        metadata_only=True,
+    )
+    do_entity_test(
+        ContextualEntities().invalid_software_application_no_name,
+        Severity.REQUIRED,
+        False,
+        ["SoftwareApplication: REQUIRED `name`, `url`, `version`"],
+        ["A SoftwareApplication MUST have a `name` property"],
+        profile_identifier="ro-crate-1.3",
     )

@@ -37,8 +37,8 @@ _GENERIC_RECOMMENDED_SKIP = [
 
 # Correct IDs for funder/publisher checks (used in person entity tests).
 _PERSON_VALID_SKIP = [
-    "ro-crate-1.3_49.1",  # Root Data Entity: RECOMMENDED funder
-    "ro-crate-1.3_56.1",  # Root Data Entity: RECOMMENDED publisher
+    "ro-crate-1.3_50.1",  # Root Data Entity: RECOMMENDED funder
+    "ro-crate-1.3_57.1",  # Root Data Entity: RECOMMENDED publisher
 ]
 
 
@@ -344,8 +344,8 @@ def test_invalid_software_application_no_version():
         models.Severity.REQUIRED,
         False,
         profile_identifier="ro-crate-1.3",
-        expected_triggered_requirements=["SoftwareApplication or ComputerLanguage: REQUIRED `name`, `url`, `version`"],
-        expected_triggered_issues=["A SoftwareApplication or ComputerLanguage MUST have a `version` property"],
+        expected_triggered_requirements=["SoftwareApplication: REQUIRED `name`, `url`, `version`"],
+        expected_triggered_issues=["A SoftwareApplication MUST have a `version` property"],
     )
 
 
@@ -359,8 +359,8 @@ def test_invalid_software_application_no_name():
         models.Severity.REQUIRED,
         False,
         profile_identifier="ro-crate-1.3",
-        expected_triggered_requirements=["SoftwareApplication or ComputerLanguage: REQUIRED `name`, `url`, `version`"],
-        expected_triggered_issues=["A SoftwareApplication or ComputerLanguage MUST have a `name` property"],
+        expected_triggered_requirements=["SoftwareApplication: REQUIRED `name`, `url`, `version`"],
+        expected_triggered_issues=["A SoftwareApplication MUST have a `name` property"],
     )
 
 
@@ -374,8 +374,8 @@ def test_invalid_software_application_no_url():
         models.Severity.REQUIRED,
         False,
         profile_identifier="ro-crate-1.3",
-        expected_triggered_requirements=["SoftwareApplication or ComputerLanguage: REQUIRED `name`, `url`, `version`"],
-        expected_triggered_issues=["A SoftwareApplication or ComputerLanguage MUST have a `url` property"],
+        expected_triggered_requirements=["SoftwareApplication: REQUIRED `name`, `url`, `version`"],
+        expected_triggered_issues=["A SoftwareApplication MUST have a `url` property"],
     )
 
 
