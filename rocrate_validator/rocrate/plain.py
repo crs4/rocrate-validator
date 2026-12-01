@@ -102,8 +102,11 @@ class ROCrateLocalFolder(ROCrate):
         if len(candidates) != 1:
             self._metadata_descriptor_id = canonical
             return self._metadata_descriptor_id
-        self._metadata_descriptor_id = str(candidates[0].relative_to(base_path))
+        self._metadata_descriptor_id = candidates[0].relative_to(base_path).as_posix()
         return self._metadata_descriptor_id
+
+    def resolve_payload_path(self, path: Path) -> Path:
+        return (self.relative_root_path or Path()) / path
 
     def list_files(self) -> list[Path]:
         if not self._files:
@@ -180,7 +183,7 @@ class ROCrateLocalZip(ROCrate):
     @staticmethod
     def _zip_member_name(path: str | Path) -> str:
         # ZIP member names are slash-delimited on all host platforms.
-        return path.as_posix() if isinstance(path, Path) else path
+        return path.as_posix() if isinstance(path, Path) else path.replace("\\", "/")
 
     def __get_file_info__(self, path: str | Path) -> zipfile.ZipInfo:
         assert self._zipref is not None, "Zip reference not initialized"
