@@ -35,7 +35,7 @@ logger = logging.getLogger(__name__)
 class BagitROCrate(ROCrate, ABC):
     @property
     def attached_descriptor_id(self) -> str:
-        return str(Path("data") / (self.relative_root_path or Path()) / "ro-crate-metadata.json")
+        return (Path("data") / (self.relative_root_path or Path()) / "ro-crate-metadata.json").as_posix()
 
     def __init__(self, uri, relative_root_path=None):
         super().__init__(uri, relative_root_path)
@@ -115,7 +115,7 @@ class BagitROCrate(ROCrate, ABC):
         """
         search_path, root_path = super().__get_search_path__(path)
         # Check if the path has the substring 'data/' in it
-        has_sub_data_path = re.search(r"data/", str(search_path))
+        has_sub_data_path = re.search(r"data/", search_path.as_posix())
         logger.debug(
             "The search path '%s' %s the 'data/' sub-path",
             search_path,
@@ -127,7 +127,7 @@ class BagitROCrate(ROCrate, ABC):
 
 
 class ROCrateBagitLocalFolder(BagitROCrate, ROCrateLocalFolder):
-    def __init__(self, uri: str | Path | URI, relative_root_path: Path | None = None):
+    def __init__(self, uri: str | Path | URI, relative_root_path: str | Path | None = None):
         # initialize the parent classes
         super().__init__(uri, relative_root_path=relative_root_path)
         # check if the path is a BagIt-wrapped crate
@@ -157,6 +157,9 @@ class ROCrateBagitLocalZip(BagitROCrate, ROCrateLocalZip):
     Class representing an RO-Crate stored in a local BagIt-wrapped zip file.
     """
 
+    def resolve_payload_path(self, path: Path) -> Path:
+        return Path("data") / super().resolve_payload_path(path)
+
     def __parse_path__(self, path: Path) -> Path:
         # Extract the search path relative to the root of the RO-Crate root path
         search_path, _ = super().__check_search_path__(path)
@@ -166,7 +169,8 @@ class ROCrateBagitLocalZip(BagitROCrate, ROCrateLocalZip):
             path = Path("data") / search_path
             assert self._zipref is not None, "Zip reference not initialized"
             zip_namelist = self._zipref.namelist()
-            if str(path) not in zip_namelist and f"{path}/" not in zip_namelist:
+            name = path.as_posix()
+            if name not in zip_namelist and f"{name}/" not in zip_namelist:
                 path = Path(unquote(str(path)))
         return path
 

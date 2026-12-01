@@ -119,6 +119,10 @@ class ValidationSettings:
 
     def __post_init__(self):
         self.packaging_mode = parse_packaging_mode(self.packaging_mode)
+        if self.rocrate_relative_root_path is not None and not isinstance(self.rocrate_relative_root_path, Path):
+            self.rocrate_relative_root_path = (
+                Path(self.rocrate_relative_root_path) if self.rocrate_relative_root_path else None
+            )
         if self.package_root is not None and not isinstance(self.package_root, Path):
             self.package_root = Path(self.package_root)
         # if requirement_severity is a str, convert to Severity

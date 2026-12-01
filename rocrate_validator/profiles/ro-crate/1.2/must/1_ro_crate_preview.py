@@ -39,7 +39,7 @@ class ROCrateWebsiteChecker(PyFunctionCheck):
             logger.debug("Skipping RO-Crate Website check: metadata descriptor is not available")
             context.record_skip(self, "metadata descriptor is not available", "exception")
             return CheckResult.SKIPPED
-        preview_path = Path("ro-crate-preview.html")
+        preview_path = context.ro_crate.resolve_payload_path(Path("ro-crate-preview.html"))
         if not context.ro_crate.has_file(preview_path):
             return True
         try:
