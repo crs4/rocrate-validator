@@ -224,7 +224,7 @@ class ROCrateEntity:
 
         if self.ro_crate.uri.is_local_resource():
             if isinstance(self.ro_crate, ROCrateLocalFolder):
-                path = self.ro_crate.resolve_payload_path(Path(unquote(str(self.id))))
+                path = self.ro_crate.resolve_payload_path(Path(self.id))
                 found = self.ro_crate.has_file(path) or self.ro_crate.has_directory(path)
                 return AvailabilityStatus.AVAILABLE if found else AvailabilityStatus.UNAVAILABLE
             if isinstance(self.ro_crate, ROCrateLocalZip):
@@ -278,7 +278,8 @@ class ROCrateEntity:
 
     def get_size(self) -> int:
         try:
-            path = self.ro_crate.resolve_payload_path(Path(unquote(str(self.id))))
+            raw_path = Path(self.id) if self.ro_crate.uri.is_local_directory() else Path(unquote(str(self.id)))
+            path = self.ro_crate.resolve_payload_path(raw_path)
             return self.ro_crate.get_file_size(path)
         except Exception:
             if logger.isEnabledFor(logging.DEBUG):
