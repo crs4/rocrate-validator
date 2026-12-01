@@ -68,6 +68,7 @@ def validate_uri(ctx, param, value):
 @click.option(
     "-rr",
     "--relative-root-path",
+    type=click.Path(path_type=Path),
     help="Use root-relative paths for all file references in the RO-Crate",
     default=None,
     show_default=True,
