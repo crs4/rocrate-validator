@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import sys
 import unittest
 
 import pytest
@@ -229,7 +230,16 @@ def test_rocrate_uri_remote_invalid():
     assert str(excinfo.value) == f'The RO-crate at the URI "{uri}" is not available'
 
 
-@pytest.mark.parametrize("name", ["my crate", "my-crate", "caffè", "a+b", "100%", "my%20crate", "a#b?c"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "my crate", "my-crate", "caffè", "a+b", "100%", "my%20crate", "a#b",
+        pytest.param(
+            "a#b?c",
+            marks=pytest.mark.skipif(sys.platform == "win32", reason="Windows filenames cannot contain '?'"),
+        ),
+    ],
+)
 @pytest.mark.parametrize("representation", ["path", "string", "uri", "localhost"])
 def test_local_path_and_file_uri_round_trip(tmp_path, name, representation):
     path = tmp_path / name
@@ -262,7 +272,12 @@ def test_relative_local_base_and_symlink_preserve_path(tmp_path, monkeypatch):
     target = tmp_path / "actual crate"
     target.mkdir()
     link = tmp_path / "linked crate"
-    link.symlink_to(target, target_is_directory=True)
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except OSError as error:
+        if getattr(error, "winerror", None) == 1314:
+            pytest.skip("Creating symbolic links requires extra privileges on this Windows account")
+        raise
     uri = URI("linked crate")
     assert uri.as_path() == type(tmp_path)("linked crate")
     assert uri.base_uri == link.as_uri()
