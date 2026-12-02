@@ -13,6 +13,9 @@
 # limitations under the License.
 
 import unittest
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 
 import pytest
 
@@ -206,9 +209,19 @@ def test_rocrate_uri_local_zip_invalid():
     )
 
 
-def test_rocrate_uri_remote_valid():
-    uri = URI(ValidROC().sort_and_change_remote)
-    assert validate_rocrate_uri(uri), f"The URI {uri} should be valid"
+def test_rocrate_uri_remote_valid(monkeypatch):
+    archive = ValidROC().sort_and_change_archive
+    handler = partial(SimpleHTTPRequestHandler, directory=str(archive.parent))
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        worker = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
+        worker.start()
+        try:
+            uri = URI(f"http://127.0.0.1:{server.server_port}/{archive.name}")
+            assert validate_rocrate_uri(uri), f"The URI {uri} should be valid"
+        finally:
+            server.shutdown()
+            worker.join()
 
 
 def test_rocrate_uri_remote_invalid():
