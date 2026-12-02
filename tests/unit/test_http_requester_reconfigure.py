@@ -14,7 +14,7 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, call
 
 import pytest
 
@@ -132,6 +132,17 @@ def test_reset_drops_instance(tmp_path):
     assert HttpRequester._instance is None
     # A subsequent initialization yields a brand-new instance.
     assert _initialize(tmp_path / "cache", cache_max_age=60) is not requester
+
+
+def test_destructor_closes_session_before_cleaning_temporary_cache(monkeypatch):
+    requester = HttpRequester(no_cache=True)
+    teardown = MagicMock()
+    monkeypatch.setattr(requester, "session", teardown)
+    monkeypatch.setattr(requester, "cleanup", teardown.cleanup)
+
+    requester.__del__()
+
+    assert teardown.mock_calls == [call.close(), call.cleanup()]
 
 
 def test_validation_settings_preserves_singleton(tmp_path):
