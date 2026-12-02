@@ -212,11 +212,10 @@ class HttpRequester:
 
     def __del__(self):
         """
-        Destructor to clean up the cache file used by CachedSession.
+        Close the session and remove its temporary cache file.
         """
         logger.debug(f"Deleting instance of {self.__class__.__name__}")
-        if hasattr(self, "permanent_cache") and not self.permanent_cache:
-            self.cleanup()
+        self._close_session()
 
     def cleanup(self):
         """
