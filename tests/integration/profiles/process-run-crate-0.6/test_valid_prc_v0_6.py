@@ -27,20 +27,27 @@ def test_valid_process_run_crate_v0_6_required():
         ValidProcRC_v0_6().process_run_crate_v0_6,
         Severity.REQUIRED,
         True,
-        profile_identifier="process-run-crate-0.6",
-        metadata_only=True,
+        profile_identifier="process-run-crate-0.6"
     )
     do_entity_test(
         ValidProcRC_v0_6().process_run_crate_collections_v0_6,
         Severity.REQUIRED,
         True,
-        profile_identifier="process-run-crate-0.6",
-        metadata_only=True,
+        profile_identifier="process-run-crate-0.6"
     )
     do_entity_test(
         ValidProcRC_v0_6().process_run_crate_containerimage_v0_6,
         Severity.REQUIRED,
         True,
         profile_identifier="process-run-crate-0.6",
-        metadata_only=True,
+    )
+
+
+def test_valid_process_run_crate_v0_6_recommended():
+    """Test a valid Process Run Crate 0.6 crate at the RECOMMENDED level."""
+    do_entity_test(
+        ValidProcRC_v0_6().process_run_crate_v0_6,
+        Severity.RECOMMENDED,
+        True,
+        profile_identifier="process-run-crate-0.6"
     )
