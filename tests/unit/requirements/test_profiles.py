@@ -1149,6 +1149,15 @@ def test_shacl_check_deactivated_via_cross_profile_triple(fake_profiles_path: st
     assert parent_shape_check.deactivated is True, (
         "The parent's check must read sh:deactivated true from the child's shapes graph"
     )
+    assert parent_shape_check.is_deactivated(context.profiles) is True
+    # Nested PropertyShape checks of the deactivated NodeShape must also be
+    # reported as deactivated when active_profiles includes the child profile.
+    for check in parent_c.requirements[0].get_checks():
+        if isinstance(check, SHACLCheck):
+            assert check.is_deactivated(context.profiles) is True
+            # When validating only the parent profile (child not in active_profiles),
+            # the child's deactivation triple must not interfere.
+            assert check.is_deactivated([p for p in profiles if p != target]) is False
 
 
 def test_shacl_check_deactivation_scoped_to_descendants(fake_profiles_path: str):

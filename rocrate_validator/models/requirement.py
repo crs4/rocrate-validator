@@ -46,6 +46,7 @@ from rocrate_validator.utils.python_helpers import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Collection
     from pathlib import Path
 
     from rocrate_validator.models.profile import Profile
@@ -446,7 +447,7 @@ class Requirement(ABC):
         if execution_check is None:
             return all_passed, False
         check = execution_check
-        if check.deactivated:
+        if check.is_deactivated(getattr(context, "profiles", None)):
             logger.debug("Skipping check '%s' because deactivated", check.identifier)
             self.__record_skipped_check__(check, context, "Check is deactivated", SkipCategory.DEACTIVATED)
             return all_passed, False
@@ -988,6 +989,10 @@ class RequirementCheck(ABC):
     @property
     def deactivated(self) -> bool:
         return self._deactivated
+
+    def is_deactivated(self, active_profiles: Collection[Profile] | None = None) -> bool:
+        """Return whether this check is deactivated, optionally scoped to ``active_profiles``."""
+        return self.deactivated
 
     @property
     def depends_on(self) -> tuple[str, ...]:
