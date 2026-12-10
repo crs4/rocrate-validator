@@ -76,6 +76,19 @@ def test_reconfigure_rebuilds_underlying_session(tmp_path):
     assert requester.session is not old_session
 
 
+def test_invalid_cache_age_preserves_session(monkeypatch):
+    requester = HttpRequester(no_cache=True)
+    session = requester.session
+    close = MagicMock()
+    monkeypatch.setattr(session, "close", close)
+
+    with pytest.raises(TypeError, match="cache_max_age must be an integer"):
+        HttpRequester.initialize_cache(cache_max_age="invalid")  # type: ignore[arg-type]
+
+    assert requester.session is session
+    close.assert_not_called()
+
+
 def test_reconfigure_preserves_instance_attributes(tmp_path):
     """Regression: reconfiguring the cache must not discard state set on the
     singleton (e.g. methods patched by tests)."""
@@ -143,6 +156,24 @@ def test_destructor_closes_session_before_cleaning_temporary_cache(monkeypatch):
     requester.__del__()
 
     assert teardown.mock_calls == [call.close(), call.cleanup()]
+
+
+def test_destructor_tolerates_cleared_module_globals(monkeypatch, tmp_path):
+    import rocrate_validator.utils.http as http_module
+
+    requester = HttpRequester(no_cache=True)
+    session = MagicMock()
+    monkeypatch.setattr(requester, "session", session)
+    session.close.side_effect = RuntimeError("shutdown")
+    session.cache.db_path = tmp_path / "temp-cache.sqlite"
+
+    monkeypatch.setattr(http_module, "logger", None)
+    monkeypatch.setattr(http_module, "Path", None)
+
+    requester.__del__()
+
+    session.close.assert_called_once_with()
+    assert requester.session is None
 
 
 def test_validation_settings_preserves_singleton(tmp_path):
