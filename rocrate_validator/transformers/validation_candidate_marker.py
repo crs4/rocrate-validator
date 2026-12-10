@@ -26,6 +26,7 @@ logger = logging.getLogger(__name__)
 # graph passed to pySHACL and are never serialized back into the RO-Crate.
 MARKER_NS = Namespace("https://github.com/crs4/rocrate-validator/graph-transformers/")
 VALIDATION_CANDIDATE_PREDICATE: URIRef = URIRef(MARKER_NS.validationCandidate)
+DESCRIBED_ENTITY_PREDICATE: URIRef = URIRef(MARKER_NS.describedEntity)
 VALIDATION_CANDIDATE_TRANSFORMER: URIRef = URIRef(MARKER_NS.validationCandidateMarker)
 
 # These predicates point to an identifier, format, or vocabulary term without
@@ -35,9 +36,12 @@ REFERENCE_PREDICATES: frozenset[URIRef] = frozenset(
         RDF.type,
         URIRef("http://schema.org/propertyID"),
         URIRef("http://schema.org/additionalType"),
+        URIRef("http://schema.org/license"),
+        URIRef("https://schema.org/license"),
         URIRef("http://www.w3.org/ns/csvw#propertyUrl"),
         URIRef("http://schema.org/inDefinedTermSet"),
         URIRef("http://schema.org/encodingFormat"),
+        URIRef("http://purl.org/dc/terms/license"),
         URIRef("http://purl.org/dc/terms/conformsTo"),
     }
 )
@@ -48,7 +52,7 @@ REFERENCE_PREDICATES: frozenset[URIRef] = frozenset(
 @graph_transformer(
     identifier=VALIDATION_CANDIDATE_TRANSFORMER,
     order=100,
-    annotation_predicates=(VALIDATION_CANDIDATE_PREDICATE,),
+    annotation_predicates=(VALIDATION_CANDIDATE_PREDICATE, DESCRIBED_ENTITY_PREDICATE),
 )
 def mark_validation_candidates(data_graph: Graph) -> Graph:
     """
@@ -66,7 +70,8 @@ def mark_validation_candidates(data_graph: Graph) -> Graph:
     The orchestration layer provides a transient graph copy, so the validation
     context's cached source graph is never mutated.
     """
-    described_or_claimed: set[URIRef | BNode] = set()
+    described: set[URIRef | BNode] = set()
+    claimed: set[URIRef | BNode] = set()
 
     triples = (
         ((subject, predicate, obj) for subject, predicate, obj, _ in data_graph.quads())
@@ -75,12 +80,15 @@ def mark_validation_candidates(data_graph: Graph) -> Graph:
     )
     for subject, predicate, obj in triples:
         if isinstance(subject, (URIRef, BNode)):
-            described_or_claimed.add(subject)
+            described.add(subject)
         if isinstance(obj, (URIRef, BNode)) and predicate not in REFERENCE_PREDICATES:
-            described_or_claimed.add(obj)
+            claimed.add(obj)
 
     marker_value = Literal(True)
     target_graph = data_graph.default_graph if isinstance(data_graph, Dataset) else data_graph
+    for node in described:
+        target_graph.add((node, DESCRIBED_ENTITY_PREDICATE, marker_value))
+    described_or_claimed = described | claimed
     for node in described_or_claimed:
         target_graph.add((node, VALIDATION_CANDIDATE_PREDICATE, marker_value))
 

@@ -62,6 +62,7 @@ ro-crate:ContextualEntityDefinition a sh:NodeShape, validator:HiddenShape ;
     ] .
 
 ro-crate:FindLicenseEntity a sh:NodeShape, validator:HiddenShape ;
+    validator:requiresGraphTransformer validator-transformers:validationCandidateMarker ;
     sh:name "Identify License Entity" ;
     sh:description """Mark a license entity any Data Entity referenced by the `schema:license` property that is defined in the RO-Crate metadata.""" ;
     sh:target [
@@ -70,9 +71,8 @@ ro-crate:FindLicenseEntity a sh:NodeShape, validator:HiddenShape ;
         sh:select """
             SELECT ?this
             WHERE {
-                ?subject schema:license ?this .
-                FILTER(isIRI(?this))
-                # FILTER EXISTS { ?this ?p ?o . FILTER(?p NOT IN (owl:sameAs, rdf:type)) }
+                ?subject (schema:license|<https://schema.org/license>) ?this .
+                ?this validator-transformers:describedEntity true .
             }
         """
     ] ;
