@@ -407,11 +407,12 @@ class HttpRequester:
         the singleton instance (and any attributes set on it, e.g. test patches).
         """
         with self._lock:
-            self._close_session()
             try:
-                self.cache_max_age = int(cache_max_age)
+                cache_max_age = int(cache_max_age)
             except ValueError as exc:
                 raise TypeError("cache_max_age must be an integer") from exc
+            self._close_session()
+            self.cache_max_age = cache_max_age
             self.cache_path_prefix = cache_path
             self.offline = bool(offline)
             self.no_cache = bool(no_cache)
