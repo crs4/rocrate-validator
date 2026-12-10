@@ -3,6 +3,7 @@
 import json
 import shutil
 import zipfile
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
@@ -85,6 +86,32 @@ def test_cli_validates_crate_with_spaces(minimal_crate, as_uri):
             location,
         ],
     )
+    assert result.exit_code == 0, result.output
+
+
+@pytest.mark.parametrize("relative_root", [None, "wrapper/nested", str(Path("wrapper", "nested"))])
+def test_cli_validates_zip_with_relative_root(minimal_crate, relative_root):
+    source = minimal_crate / "ro-crate-metadata.json"
+    metadata = json.loads(source.read_text(encoding="utf-8"))
+    profile = "https://w3id.org/ro/crate/1.3"
+    metadata["@context"] = f"{profile}/context"
+    metadata["@graph"][0]["conformsTo"]["@id"] = profile
+    metadata["@graph"][1]["hasPart"] = {"@id": "files/note.txt"}
+    metadata["@graph"].append({"@id": "files/note.txt", "@type": "File", "encodingFormat": "text/plain"})
+
+    archive_path = minimal_crate.parent / "crate.zip"
+    prefix = f"{Path(relative_root).as_posix()}/" if relative_root else ""
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr(f"{prefix}ro-crate-metadata.json", json.dumps(metadata))
+        archive.writestr(f"{prefix}files/note.txt", "synthetic payload")
+        archive.writestr(f"{prefix}ro-crate-preview.html", "<!doctype html><title>Synthetic crate</title>")
+        if prefix:
+            archive.writestr("ro-crate-preview.html", "Outside the selected crate")
+
+    args = ["validate", "-p", "ro-crate-1.3", "-l", "required", "--no-paging"]
+    if relative_root is not None:
+        args.extend(["--relative-root-path", relative_root])
+    result = CliRunner().invoke(cli, [*args, str(archive_path)])
     assert result.exit_code == 0, result.output
 
 
