@@ -212,26 +212,23 @@ class HttpRequester:
 
     def __del__(self):
         """
-        Destructor to clean up the cache file used by CachedSession.
+        Close the session and remove its temporary cache file.
         """
-        logger.debug(f"Deleting instance of {self.__class__.__name__}")
-        if hasattr(self, "permanent_cache") and not self.permanent_cache:
-            self.cleanup()
+        with contextlib.suppress(Exception):
+            self._close_session()
 
     def cleanup(self):
         """
         Remove the SQLite cache file when the cache is marked as temporary.
         """
-        logger.debug(f"Deleting instance of {self.__class__.__name__}")
-        if self.session and hasattr(self.session, "cache") and self.session.cache:
+        session = getattr(self, "session", None)
+        cache = getattr(session, "cache", None)
+        if cache is not None and Path is not None:
             try:
-                logger.debug(f"Deleting cache directory: {self.session.cache.cache_name}")
-                cache_path = f"{self.session.cache.cache_name}.sqlite"
-                if Path(cache_path).exists():
-                    Path(cache_path).unlink()
-                    logger.debug(f"Deleted cache directory: {cache_path}")
+                Path(cache.db_path).unlink(missing_ok=True)
             except Exception as e:
-                logger.error(f"Error deleting cache directory: {e}")
+                if logger is not None:
+                    logger.error("Error deleting SQLite cache file: %s", e)
 
     def __getattr__(self, name):
         """
@@ -385,16 +382,20 @@ class HttpRequester:
     def _close_session(self) -> None:
         """Close the current session and remove its cache file if it is temporary."""
         session = getattr(self, "session", None)
-        if session is not None and hasattr(session, "close"):
-            try:
+        if session is None:
+            return
+        try:
+            if hasattr(session, "close"):
                 session.close()
-            except Exception as e:
+        except Exception as e:
+            if logger is not None:
                 logger.debug("Error closing previous session: %s", e)
-        if getattr(self, "permanent_cache", True) is False:
+        finally:
             try:
-                self.cleanup()
-            except Exception as e:
-                logger.debug("Error cleaning up previous cache: %s", e)
+                if getattr(self, "permanent_cache", True) is False:
+                    self.cleanup()
+            finally:
+                self.session = None
 
     def _reconfigure(
         self,
@@ -408,11 +409,12 @@ class HttpRequester:
         the singleton instance (and any attributes set on it, e.g. test patches).
         """
         with self._lock:
-            self._close_session()
             try:
-                self.cache_max_age = int(cache_max_age)
+                cache_max_age = int(cache_max_age)
             except ValueError as exc:
                 raise TypeError("cache_max_age must be an integer") from exc
+            self._close_session()
+            self.cache_max_age = cache_max_age
             self.cache_path_prefix = cache_path
             self.offline = bool(offline)
             self.no_cache = bool(no_cache)
