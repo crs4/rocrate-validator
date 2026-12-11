@@ -116,6 +116,18 @@ def test_orcid_scheme_reference_is_not_validated_as_an_entity():
     assert not any(issue.violatingEntity == "https://orcid.org" for issue in result.issues)
 
 
+def test_external_license_reference_is_not_validated_as_an_entity():
+    """A license IRI cited by the root entity is not crate metadata."""
+    rocrate_path = __metadata_entities__.valid_recommended_schema_type
+    metadata = json.loads((rocrate_path / "ro-crate-metadata.json").read_text(encoding="utf-8"))
+    root = next(entity for entity in metadata["@graph"] if entity["@id"] == "./")
+    root["license"] = {"@id": "http://spdx.org/licenses/CC0-1.0"}
+
+    result = _validate_metadata(rocrate_path, metadata)
+
+    assert not any(issue.violatingEntity == "http://spdx.org/licenses/CC0-1.0" for issue in result.issues)
+
+
 def test_orcid_person_claimed_as_author_remains_in_validation_scope():
     """A person under the same ORCID namespace is claimed, not merely cited."""
     rocrate_path = __metadata_entities__.valid_recommended_schema_type
