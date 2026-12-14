@@ -488,7 +488,9 @@
             "result": {
                 "@id": "#8a058e09-e8c3-47ed-836d-d630fe659c91"
             },
-            "actionStatus": "http://schema.org/CompletedActionStatus",
+            "actionStatus": {
+                "@id": "http://schema.org/CompletedActionStatus"
+            },
             "startTime": "2018-10-25T15:46:35+01:00"
         },
         {
@@ -597,7 +599,9 @@
             "environment": {
                 "@id": "#revtool_env_var-pv"
             },
-            "actionStatus": "http://schema.org/CompletedActionStatus",
+            "actionStatus": {
+                "@id": "http://schema.org/CompletedActionStatus"
+            },
             "resourceUsage": [
                 {
                     "@id": "#rev-run-realTime"
@@ -631,7 +635,9 @@
                 "@id": "packed.cwl#main/rev"
             },
             "name": "orchestrate revtool.cwl",
-            "actionStatus": "http://schema.org/FailedActionStatus",
+            "actionStatus": {
+                "@id": "http://schema.org/FailedActionStatus"
+            },
             "error": "this is just to test the error property",
             "object": {
                 "@id": "#9b6dc9de-26fb-45ff-a972-4cc8045cd048"
@@ -736,7 +742,9 @@
                 "@id": "packed.cwl#main/sorted"
             },
             "name": "orchestrate sorttool.cwl",
-            "actionStatus": "http://schema.org/CompletedActionStatus",
+            "actionStatus": {
+                "@id": "http://schema.org/CompletedActionStatus"
+            },
             "object": {
                 "@id": "#ba5b82a1-ce69-410f-a846-4a1d042233e7"
             }
