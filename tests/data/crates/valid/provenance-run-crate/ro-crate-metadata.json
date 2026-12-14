@@ -29,7 +29,10 @@
             "datePublished": "2024-10-02T10:11:09+00:00",
             "hasPart": [
                 {
-                    "@id": "packed.cwl"
+                    "@id": "https://raw.githubusercontent.com/crs4/rocrate-validator/bada2f46c8728afbad1e446bcf0a157f732e3011/tests/data/crates/valid/provenance-run-crate/packed.cwl"
+                },
+                {
+                    "@id": "README.md"
                 },
                 {
                     "@id": "327fc7aedf4f6b69a42a7c8b808dc5a7aff61376"
@@ -56,13 +59,27 @@
                     "@id": "streamflow.yml"
                 }
             ],
-            "license": "Apache-2.0",
+            "license": {
+                "@id": "https://www.apache.org/licenses/LICENSE-2.0"
+            },
             "mainEntity": {
-                "@id": "packed.cwl"
+                "@id": "https://raw.githubusercontent.com/crs4/rocrate-validator/bada2f46c8728afbad1e446bcf0a157f732e3011/tests/data/crates/valid/provenance-run-crate/packed.cwl"
+            },
+            "author": {
+                "@id": "https://orcid.org/0000-0001-9842-9718"
+            },
+            "publisher": {
+                "@id": "https://ror.org/03jdxdk20"
             },
             "mentions": [
                 {
                     "@id": "#8a058e09-e8c3-47ed-836d-d630fe659c91"
+                },
+                {
+                    "@id": "#9b6dc9de-26fb-45ff-a972-4cc8045cd048"
+                },
+                {
+                    "@id": "#ba5b82a1-ce69-410f-a846-4a1d042233e7"
                 }
             ]
         },
@@ -80,6 +97,25 @@
                     "@id": "https://w3id.org/workflowhub/workflow-ro-crate/1.0"
                 }
             ]
+        },
+        {
+            "@id": "https://www.apache.org/licenses/LICENSE-2.0",
+            "@type": "CreativeWork"
+        },
+        {
+            "@id": "README.md",
+            "@type": "File",
+            "about": {
+                "@id": "./"
+            },
+            "encodingFormat": "text/markdown"
+        },
+        {
+            "@id": "https://ror.org/03jdxdk20",
+            "@type": "Organization",
+            "name": "CRS4",
+            "description": "Center for Advanced Studies Research and Development in Sardinia",
+            "url": "http://www.crs4.it"
         },
         {
             "@id": "https://w3id.org/ro/wfrun/process/0.5",
@@ -106,25 +142,26 @@
             "version": "1.0"
         },
         {
-            "@id": "packed.cwl",
+            "@id": "https://raw.githubusercontent.com/crs4/rocrate-validator/bada2f46c8728afbad1e446bcf0a157f732e3011/tests/data/crates/valid/provenance-run-crate/packed.cwl",
             "@type": [
                 "File",
                 "SoftwareSourceCode",
                 "ComputationalWorkflow",
                 "HowTo"
             ],
-            "connection": [
-                {
-                    "@id": "#b768302e-95a9-4c0d-80db-8e4c48f9e65a"
-                }
-            ],
+            "conformsTo": {
+                "@id": "https://bioschemas.org/profiles/ComputationalWorkflow/1.0-RELEASE"
+            },
+            "connection": {
+                "@id": "#b768302e-95a9-4c0d-80db-8e4c48f9e65a"
+            },
             "description": "Reverse the lines in a document, then sort those lines.",
             "hasPart": [
                 {
-                    "@id": "packed.cwl#revtool.cwl"
+                    "@id": "https://raw.githubusercontent.com/crs4/rocrate-validator/bada2f46c8728afbad1e446bcf0a157f732e3011/tests/data/crates/valid/provenance-run-crate/packed.cwl#revtool.cwl"
                 },
                 {
-                    "@id": "packed.cwl#sorttool.cwl"
+                    "@id": "https://raw.githubusercontent.com/crs4/rocrate-validator/bada2f46c8728afbad1e446bcf0a157f732e3011/tests/data/crates/valid/provenance-run-crate/packed.cwl#sorttool.cwl"
                 }
             ],
             "input": [
@@ -136,11 +173,9 @@
                 }
             ],
             "name": "packed.cwl",
-            "output": [
-                {
-                    "@id": "packed.cwl#main/output"
-                }
-            ],
+            "output": {
+                "@id": "packed.cwl#main/output"
+            },
             "programmingLanguage": {
                 "@id": "https://w3id.org/workflowhub/workflow-ro-crate#cwl"
             },
@@ -154,7 +189,12 @@
                 {
                     "@id": "packed.cwl#main/sorted"
                 }
-            ]
+            ],
+            "encodingFormat": "text/plain",
+            "url": "None",
+            "contentSize": "808",
+            "sdDatePublished": "2024-10-02T10:11:09+00:00",
+            "version": "None"
         },
         {
             "@id": "https://w3id.org/workflowhub/workflow-ro-crate#cwl",
@@ -205,17 +245,15 @@
         {
             "@id": "packed.cwl#main/rev",
             "@type": "HowToStep",
-            "connection": [
-                {
-                    "@id": "#a7e8c871-3e4b-49d9-8b7c-2ca8b96bc9de"
-                }
-            ],
+            "connection": {
+                "@id": "#a7e8c871-3e4b-49d9-8b7c-2ca8b96bc9de"
+            },
             "position": "0",
             "buildInstructions": {
                 "@id": "rev_env.yml"
             },
             "workExample": {
-                "@id": "packed.cwl#revtool.cwl"
+                "@id": "https://raw.githubusercontent.com/crs4/rocrate-validator/bada2f46c8728afbad1e446bcf0a157f732e3011/tests/data/crates/valid/provenance-run-crate/packed.cwl#revtool.cwl"
             }
         },
         {
@@ -228,44 +266,42 @@
             }
         },
         {
-            "@id": "packed.cwl#revtool.cwl",
+            "@id": "https://raw.githubusercontent.com/crs4/rocrate-validator/bada2f46c8728afbad1e446bcf0a157f732e3011/tests/data/crates/valid/provenance-run-crate/packed.cwl#revtool.cwl",
             "@type": "SoftwareApplication",
             "description": "Reverse each line using the `rev` command",
-            "input": [
-                {
-                    "@id": "packed.cwl#revtool.cwl/input"
-                }
-            ],
+            "input": {
+                "@id": "packed.cwl#revtool.cwl/input"
+            },
             "name": "revtool.cwl",
-            "output": [
-                {
-                    "@id": "packed.cwl#revtool.cwl/output"
-                }
-            ],
-            "environment": [
-                {
-                    "@id": "#revtool_env_var"
-                }
-            ],
+            "output": {
+                "@id": "packed.cwl#revtool.cwl/output"
+            },
+            "environment": {
+                "@id": "#revtool_env_var"
+            },
             "softwareRequirements": [
-                { "@id": "actually/nonexistent/revtool.sh" },
+                { "@id": "http://example.org/actually/nonexistent/revtool.sh" },
                 { "@id": "https://example.com/foobar/1.0.0/" }
             ],
             "mainEntity": {
-                "@id": "actually/nonexistent/revtool.sh"
-            }
+                "@id": "http://example.org/actually/nonexistent/revtool.sh"
+            },
+            "url": "None",
+            "version": "None"
         },
         {
-            "@id": "actually/nonexistent/revtool.sh",
+            "@id": "http://example.org/actually/nonexistent/revtool.sh",
             "@type": "SoftwareApplication",
             "name": "revtool.sh",
-            "softwareVersion": "0.1"
+            "softwareVersion": "0.1",
+            "url": "None"
         },
         {
             "@id": "https://example.com/foobar/1.0.0/",
             "@type": "SoftwareApplication",
             "name": "foobar",
-            "softwareVersion": "1.0.0"
+            "softwareVersion": "1.0.0",
+            "url": "None"
         },
         {
             "@id": "packed.cwl#revtool.cwl/input",
@@ -305,7 +341,7 @@
                 "@id": "sort_env.yml"
             },
             "workExample": {
-                "@id": "packed.cwl#sorttool.cwl"
+                "@id": "https://raw.githubusercontent.com/crs4/rocrate-validator/bada2f46c8728afbad1e446bcf0a157f732e3011/tests/data/crates/valid/provenance-run-crate/packed.cwl#sorttool.cwl"
             }
         },
         {
@@ -318,7 +354,7 @@
             }
         },
         {
-            "@id": "packed.cwl#sorttool.cwl",
+            "@id": "https://raw.githubusercontent.com/crs4/rocrate-validator/bada2f46c8728afbad1e446bcf0a157f732e3011/tests/data/crates/valid/provenance-run-crate/packed.cwl#sorttool.cwl",
             "@type": "SoftwareApplication",
             "description": "Sort lines using the `sort` command",
             "input": [
@@ -330,29 +366,28 @@
                 }
             ],
             "name": "sorttool.cwl",
-            "output": [
-                {
-                    "@id": "packed.cwl#sorttool.cwl/output"
-                }
-            ],
-            "environment": [
-                {
-                    "@id": "#sorttool_env_var"
-                }
-            ],
+            "output": {
+                "@id": "packed.cwl#sorttool.cwl/output"
+            },
+            "environment": {
+                "@id": "#sorttool_env_var"
+            },
             "softwareRequirements": [
-                { "@id": "actually/nonexistent/sorttool.sh" },
+                { "@id": "http://example.org/actually/nonexistent/sorttool.sh" },
                 { "@id": "https://example.com/foobar/1.0.0/" }
             ],
             "mainEntity": {
-                "@id": "actually/nonexistent/sorttool.sh"
-            }
+                "@id": "http://example.org/actually/nonexistent/sorttool.sh"
+            },
+            "url": "None",
+            "version": "None"
         },
         {
-            "@id": "actually/nonexistent/sorttool.sh",
+            "@id": "http://example.org/actually/nonexistent/sorttool.sh",
             "@type": "SoftwareApplication",
             "name": "sorttool.sh",
-            "softwareVersion": "0.1"
+            "softwareVersion": "0.1",
+            "url": "None"
         },
         {
             "@id": "packed.cwl#sorttool.cwl/reverse",
@@ -423,9 +458,11 @@
             }
         },
         {
-            "@id": "#59d43342-19b6-47cf-ba0e-a8ffa8a52f4d",
+            "@id": "http://example.org/cwltool#59d43342-19b6-47cf-ba0e-a8ffa8a52f4d",
             "@type": "SoftwareApplication",
-            "name": "cwltool 1.0.20181012180214"
+            "name": "cwltool 1.0.20181012180214",
+            "url": "None",
+            "version": "None"
         },
         {
             "@id": "#0e462147-3d98-4131-814f-6e082b83455e",
@@ -434,7 +471,7 @@
                 "@id": "https://orcid.org/0000-0001-9842-9718"
             },
             "instrument": {
-                "@id": "#59d43342-19b6-47cf-ba0e-a8ffa8a52f4d"
+                "@id": "http://example.org/cwltool#59d43342-19b6-47cf-ba0e-a8ffa8a52f4d"
             },
             "name": "Run of cwltool 1.0.20181012180214",
             "object": [
@@ -452,7 +489,7 @@
                 "@id": "#8a058e09-e8c3-47ed-836d-d630fe659c91"
             },
             "actionStatus": "http://schema.org/CompletedActionStatus",
-            "startTime": "2018-10-25T15:46:35.210973"
+            "startTime": "2018-10-25T15:46:35+01:00"
         },
         {
             "@id": "streamflow.yml",
@@ -463,16 +500,23 @@
         {
             "@id": "https://orcid.org/0000-0001-9842-9718",
             "@type": "Person",
-            "name": "Stian Soiland-Reyes"
+            "name": "Stian Soiland-Reyes",
+            "affiliation": {
+                "@id": "https://ror.org/03jdxdk20"
+            }
         },
         {
             "@id": "#8a058e09-e8c3-47ed-836d-d630fe659c91",
             "@type": "CreateAction",
-            "endTime": "2018-10-25T15:46:43.020168",
+            "agent": {
+                "@id": "https://orcid.org/0000-0001-9842-9718"
+            },
+            "endTime": "2018-10-25T15:46:43+01:00",
             "instrument": {
-                "@id": "packed.cwl"
+                "@id": "https://raw.githubusercontent.com/crs4/rocrate-validator/bada2f46c8728afbad1e446bcf0a157f732e3011/tests/data/crates/valid/provenance-run-crate/packed.cwl"
             },
             "name": "Run of workflow/packed.cwl#main",
+            "description": "Run of workflow/packed.cwl#main",
             "object": [
                 {
                     "@id": "327fc7aedf4f6b69a42a7c8b808dc5a7aff61376"
@@ -481,20 +525,18 @@
                     "@id": "#pv-main/reverse_sort"
                 }
             ],
-            "result": [
-                {
-                    "@id": "b9214658cc453331b62c2282b772a5c063dbd284"
-                }
-            ],
+            "result": {
+                "@id": "b9214658cc453331b62c2282b772a5c063dbd284"
+            },
             "actionStatus": "http://schema.org/CompletedActionStatus",
-            "startTime": "2018-10-25T15:46:35.211153"
+            "startTime": "2018-10-25T15:46:35+01:00"
         },
         {
             "@id": "327fc7aedf4f6b69a42a7c8b808dc5a7aff61376",
             "@type": "File",
             "alternateName": "whale.txt",
             "contentSize": "1111",
-            "encodingFormat": "https://www.iana.org/assignments/media-types/text/plain",
+            "encodingFormat": "text/plain",
             "exampleOfWork": [
                 {
                     "@id": "packed.cwl#revtool.cwl/input"
@@ -528,29 +570,30 @@
                     "@id": "packed.cwl#main/output"
                 }
             ],
+            "encodingFormat": "text/plain",
             "sha1": "b9214658cc453331b62c2282b772a5c063dbd284"
         },
         {
             "@id": "#9b6dc9de-26fb-45ff-a972-4cc8045cd048",
             "@type": "CreateAction",
+            "agent": {
+                "@id": "https://orcid.org/0000-0001-9842-9718"
+            },
             "containerImage": {
                 "@id": "#a76054fd-3abf-478f-aa1f-2ea1dc0c1ca3"
             },
-            "endTime": "2018-10-25T15:46:36.967359",
+            "endTime": "2018-10-25T15:46:36+01:00",
             "instrument": {
-                "@id": "packed.cwl#revtool.cwl"
+                "@id": "https://raw.githubusercontent.com/crs4/rocrate-validator/bada2f46c8728afbad1e446bcf0a157f732e3011/tests/data/crates/valid/provenance-run-crate/packed.cwl#revtool.cwl"
             },
             "name": "Run of workflow/packed.cwl#main/rev",
-            "object": [
-                {
-                    "@id": "327fc7aedf4f6b69a42a7c8b808dc5a7aff61376"
-                }
-            ],
-            "result": [
-                {
-                    "@id": "97fe1b50b4582cebc7d853796ebd62e3e163aa3f"
-                }
-            ],
+            "description": "Run of workflow/packed.cwl#main/rev",
+            "object": {
+                "@id": "327fc7aedf4f6b69a42a7c8b808dc5a7aff61376"
+            },
+            "result": {
+                "@id": "97fe1b50b4582cebc7d853796ebd62e3e163aa3f"
+            },
             "environment": {
                 "@id": "#revtool_env_var-pv"
             },
@@ -563,7 +606,7 @@
                     "@id": "#rev-run-peakVMEM"
                 }
             ],
-            "startTime": "2018-10-25T15:46:35.314101"
+            "startTime": "2018-10-25T15:46:35+01:00"
         },
         {
             "@id": "#rev-run-realTime",
@@ -617,6 +660,7 @@
                     "@id": "packed.cwl#sorttool.cwl/input"
                 }
             ],
+            "encodingFormat": "text/plain",
             "sha1": "97fe1b50b4582cebc7d853796ebd62e3e163aa3f"
         },
         {
@@ -632,14 +676,18 @@
         {
             "@id": "#ba5b82a1-ce69-410f-a846-4a1d042233e7",
             "@type": "CreateAction",
+            "agent": {
+                "@id": "https://orcid.org/0000-0001-9842-9718"
+            },
             "containerImage": {
                 "@id": "#bea7d7e2-5948-4319-b850-b4741e3fe734"
             },
-            "endTime": "2018-10-25T15:46:38.069110",
+            "endTime": "2018-10-25T15:46:38+01:00",
             "instrument": {
-                "@id": "packed.cwl#sorttool.cwl"
+                "@id": "https://raw.githubusercontent.com/crs4/rocrate-validator/bada2f46c8728afbad1e446bcf0a157f732e3011/tests/data/crates/valid/provenance-run-crate/packed.cwl#sorttool.cwl"
             },
             "name": "Run of workflow/packed.cwl#main/sorted",
+            "description": "Run of workflow/packed.cwl#main/sorted",
             "object": [
                 {
                     "@id": "97fe1b50b4582cebc7d853796ebd62e3e163aa3f"
@@ -648,11 +696,9 @@
                     "@id": "#pv-main/sorted/reverse"
                 }
             ],
-            "result": [
-                {
-                    "@id": "b9214658cc453331b62c2282b772a5c063dbd284"
-                }
-            ],
+            "result": {
+                "@id": "b9214658cc453331b62c2282b772a5c063dbd284"
+            },
             "actionStatus": "http://schema.org/CompletedActionStatus",
             "environment": {
                 "@id": "#sorttool_env_var-pv"
@@ -665,7 +711,7 @@
                     "@id": "#sort-run-peakVMEM"
                 }
             ],
-            "startTime": "2018-10-25T15:46:36.975235"
+            "startTime": "2018-10-25T15:46:36+01:00"
         },
         {
             "@id": "#sort-run-realTime",
