@@ -43,9 +43,12 @@ def _is_validation_candidate(graph: Graph, iri: URIRef) -> bool:
         RDF.type,
         SCHEMA.propertyID,
         SCHEMA.additionalType,
+        SCHEMA.license,
+        URIRef("https://schema.org/license"),
         CSVW.propertyUrl,
         SCHEMA.inDefinedTermSet,
         SCHEMA.encodingFormat,
+        DCTERMS.license,
         DCTERMS.conformsTo,
     ],
 )

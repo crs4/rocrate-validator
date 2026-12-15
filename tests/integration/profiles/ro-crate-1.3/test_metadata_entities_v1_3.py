@@ -12,9 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import json
 import logging
 
-from rocrate_validator import models
+from rocrate_validator import models, services
 from tests.ro_crates_v1_3 import MetadataEntities
 from tests.shared import do_entity_test
 
@@ -48,6 +49,37 @@ def test_invalid_recommended_schema_type_warning():
         profile_identifier="ro-crate-1.3",
         expected_triggered_requirements=["RO-Crate Metadata Entity: RECOMMENDED properties"],
         expected_triggered_issues=["RO-Crate Metadata Entity SHOULD include at least one Schema.org type"],
+    )
+
+
+def test_only_described_licenses_are_checked_for_recommended_properties():
+    crate = __metadata_entities__.valid_recommended_schema_type
+    metadata = json.loads((crate / "ro-crate-metadata.json").read_text(encoding="utf-8"))
+    entities = {entity["@id"]: entity for entity in metadata["@graph"]}
+    root = entities["./"]
+    described = root["license"]["@id"]
+    cited = "http://spdx.org/licenses/CC0-1.0"
+    root["license"] = [root["license"], {"@id": cited}]
+    metadata["@context"] = [metadata["@context"], {"alternateLicense": "https://schema.org/license"}]
+    cited_via_https = "https://example.org/licenses/cited"
+    root["alternateLicense"] = [{"@id": cited_via_https}, {"@id": "_:license"}]
+    metadata["@graph"].append({"@id": "_:license", "@type": "CreativeWork", "name": "Custom license"})
+    del entities[described]["name"]
+
+    result = services.validate(
+        models.ValidationSettings(
+            rocrate_uri=models.URI(crate),
+            profile_identifier="ro-crate-1.3",
+            requirement_severity=models.Severity.RECOMMENDED,
+            metadata_dict=metadata,
+        )
+    )
+
+    assert not any(issue.violatingEntity in (cited, cited_via_https) for issue in result.issues)
+    assert any(issue.message == "License entities SHOULD have a description" for issue in result.issues)
+    assert any(
+        issue.violatingEntity == described and issue.message == "License entities SHOULD have a name"
+        for issue in result.issues
     )
 
 
