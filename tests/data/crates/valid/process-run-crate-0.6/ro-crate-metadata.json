@@ -107,7 +107,9 @@
             "agent": {
                 "@id": "https://orcid.org/0000-0001-9842-9718"
             },
-            "actionStatus": "http://schema.org/FailedActionStatus",
+            "actionStatus": {
+                "@id": "http://schema.org/FailedActionStatus"
+            },
             "error": "this is just to test the error property",
             "environment": [
                 {
@@ -200,6 +202,12 @@
             "@type": "ActionStatusType",
             "name": "CompletedActionStatus",
             "description": "An action that has already taken place"
+        },
+        {
+            "@id": "http://schema.org/FailedActionStatus",
+            "@type": "ActionStatusType",
+            "name": "FailedActionStatus",
+            "description": "An action that failed to complete"
         }
     ]
 }

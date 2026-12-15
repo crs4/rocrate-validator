@@ -89,7 +89,7 @@ process-run-crate:ProcRCActionRecommended a sh:NodeShape ;
             "http://schema.org/CompletedActionStatus"
             "http://schema.org/FailedActionStatus"
             <http://schema.org/CompletedActionStatus>
-            <http://schema.org/FailedActionStatus">
+            <http://schema.org/FailedActionStatus>
         ) ;
         sh:message "If the Action has an actionStatus, it should be http://schema.org/CompletedActionStatus or http://schema.org/FailedActionStatus" ;
     ] ;
@@ -142,9 +142,10 @@ process-run-crate:ProcRCActionError a sh:NodeShape ;
                 { ?this a schema:CreateAction } UNION
                 { ?this a schema:ActivateAction } UNION
                 { ?this a schema:UpdateAction } .
-                { FILTER NOT EXISTS { ?this schema:actionStatus ?status } } UNION
-                { ?this schema:actionStatus ?status .
-                  FILTER(?status != "http://schema.org/FailedActionStatus") }
+                FILTER NOT EXISTS {
+                    ?this schema:actionStatus ?status .
+                    FILTER(STR(?status) = "http://schema.org/FailedActionStatus")
+                }
             }
         """
     ] ;
