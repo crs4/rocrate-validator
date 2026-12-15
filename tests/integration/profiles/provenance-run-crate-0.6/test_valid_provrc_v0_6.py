@@ -28,5 +28,14 @@ def test_valid_provenance_run_crate_v0_6_required():
         Severity.REQUIRED,
         True,
         profile_identifier="provenance-run-crate-0.6",
-        metadata_only=True,
+    )
+
+
+def test_valid_provenance_run_crate_v0_6_recommended():
+    """Test a valid Provenance Run Crate 0.6 at the RECOMMENDED level."""
+    do_entity_test(
+        ValidProvRC_v0_6().provenance_run_crate_v0_6,
+        Severity.RECOMMENDED,
+        True,
+        profile_identifier="provenance-run-crate-0.6",
     )
