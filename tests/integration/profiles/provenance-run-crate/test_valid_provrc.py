@@ -15,7 +15,6 @@
 import logging
 
 from rocrate_validator.models import Severity
-from tests.conftest import SKIP_LOCAL_DATA_ENTITY_EXISTENCE_CHECK_IDENTIFIER
 from tests.ro_crates import ValidROC
 from tests.shared import do_entity_test
 
@@ -29,5 +28,14 @@ def test_valid_provenance_run_crate_required():
         Severity.REQUIRED,
         True,
         profile_identifier="provenance-run-crate-0.5",
-        skip_checks=[SKIP_LOCAL_DATA_ENTITY_EXISTENCE_CHECK_IDENTIFIER],
+    )
+
+
+def test_valid_provenance_run_crate_recommended():
+    """Test a valid Provenance Run Crate at the RECOMMENDED level."""
+    do_entity_test(
+        ValidROC().provenance_run_crate,
+        Severity.RECOMMENDED,
+        True,
+        profile_identifier="provenance-run-crate-0.5",
     )

@@ -34,6 +34,8 @@ provenance-run-crate:ProvRCControlOrganizeActionRecommended a sh:NodeShape ;
         sh:in (
             "http://schema.org/CompletedActionStatus"
             "http://schema.org/FailedActionStatus"
+            <http://schema.org/CompletedActionStatus>
+            <http://schema.org/FailedActionStatus>
         ) ;
         sh:message "If the action has an actionStatus, it should be http://schema.org/CompletedActionStatus or http://schema.org/FailedActionStatus" ;
     ] .
@@ -50,9 +52,10 @@ provenance-run-crate:ProvRCActionError a sh:NodeShape ;
             WHERE {
                 { ?this a schema:ControlAction } UNION
                 { ?this a schema:OrganizeAction } .
-                { FILTER NOT EXISTS { ?this schema:actionStatus ?status } } UNION
-                { ?this schema:actionStatus ?status .
-                  FILTER(?status != "http://schema.org/FailedActionStatus") }
+                FILTER NOT EXISTS {
+                    ?this schema:actionStatus ?status .
+                    FILTER(STR(?status) = "http://schema.org/FailedActionStatus")
+                }
             }
         """
     ] ;
