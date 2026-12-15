@@ -28,7 +28,6 @@ def test_valid_process_run_crate_required():
         Severity.REQUIRED,
         True,
         profile_identifier="process-run-crate-0.5",
-        metadata_only=True,
     )
     do_entity_test(
         ValidROC().process_run_crate_collections,
@@ -53,5 +52,4 @@ def test_valid_process_run_crate_recommended():
         Severity.RECOMMENDED,
         True,
         profile_identifier="process-run-crate-0.5",
-        metadata_only=True,
     )
