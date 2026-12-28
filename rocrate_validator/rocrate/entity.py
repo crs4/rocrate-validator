@@ -222,16 +222,20 @@ class ROCrateEntity:
         # which already depends on this module via ROCrateEntity.
         from .plain import ROCrateLocalFolder, ROCrateLocalZip  # noqa: PLC0415
 
+        # An attached crate's relative Dataset identifier must resolve to a
+        # directory, not merely to an existing file.
+        require_directory = self.ro_crate.is_attached() and self.is_dataset() and self.has_relative_path()
+
         if self.ro_crate.uri.is_local_resource():
             if isinstance(self.ro_crate, ROCrateLocalFolder):
                 path = self.ro_crate.resolve_payload_path(Path(self.id))
-                found = self.ro_crate.has_file(path) or self.ro_crate.has_directory(path)
+                found = (not require_directory and self.ro_crate.has_file(path)) or self.ro_crate.has_directory(path)
                 return AvailabilityStatus.AVAILABLE if found else AvailabilityStatus.UNAVAILABLE
             if isinstance(self.ro_crate, ROCrateLocalZip):
                 if self.id == "./":
                     return AvailabilityStatus.AVAILABLE
                 path = self.ro_crate.resolve_payload_path(Path(unquote(str(self.id))))
-                found = self.ro_crate.has_directory(path) or self.ro_crate.has_file(path)
+                found = self.ro_crate.has_directory(path) or (not require_directory and self.ro_crate.has_file(path))
                 return AvailabilityStatus.AVAILABLE if found else AvailabilityStatus.UNAVAILABLE
 
         if self.ro_crate.uri.is_remote_resource():
@@ -239,7 +243,7 @@ class ROCrateEntity:
                 found = self.ro_crate.get_file_size(self.ro_crate.resolve_payload_path(self.id_as_path)) > 0
             else:
                 path = self.ro_crate.resolve_payload_path(Path(unquote(str(self.id))))
-                found = self.ro_crate.has_directory(path) or self.ro_crate.has_file(path)
+                found = self.ro_crate.has_directory(path) or (not require_directory and self.ro_crate.has_file(path))
             return AvailabilityStatus.AVAILABLE if found else AvailabilityStatus.UNAVAILABLE
 
         raise ROCrateInvalidURIError(uri=self.id, message="Could not determine the availability of the entity")
